@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#00ff9d" />
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#060d1f" />
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#00e5ff" stroke-width="3" stroke-opacity="0.35" />
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#00ff9d" stroke-width="2" stroke-dasharray="10 6" />
+  <polygon points="70,22 40,68 62,68 56,106 88,58 66,58" fill="url(#coreGrad)" filter="url(#glow)" />
+</svg>

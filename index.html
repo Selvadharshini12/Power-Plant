@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0278 – POWER PLANT | 2D Grid Simulation</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="appContainer">
+    <!-- Fullscreen 2D Simulation Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- In-Game HUD Overlay (Hidden on Home Screen) -->
+    <header id="hudOverlay" class="hud-overlay hidden" aria-label="Game Heads-Up Display">
+      <div class="hud-left">
+        <div class="hud-brand">
+          <img src="assets/logo.svg" alt="Power Plant Logo" class="hud-logo" />
+          <div>
+            <span class="hud-code">G0278</span>
+            <span id="hudLevelName" class="hud-level-name">LEVEL 1: GRID STABILIZATION</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-stat">
+          <span class="stat-label">SCORE</span>
+          <span id="hudScore" class="stat-value neon-cyan">0000</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="stat-label">TIME</span>
+          <span id="hudTimer" class="stat-value">01:00</span>
+        </div>
+
+        <!-- Primary Grid Meter (Level 1 & Level 2 Sector A) -->
+        <div class="hud-meter-group">
+          <div class="meter-header">
+            <span id="hudGridALabel" class="stat-label">POWER / DEMAND</span>
+            <span id="hudGridAValues" class="stat-value neon-green">0 / 100 MW</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudGridABar" class="progress-fill fill-green" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Secondary Grid Meter (Visible in Level 2: Dual Grid Challenge) -->
+        <div id="hudGridBContainer" class="hud-meter-group hidden">
+          <div class="meter-header">
+            <span class="stat-label">SECTOR B / DEMAND</span>
+            <span id="hudGridBValues" class="stat-value neon-cyan">0 / 80 MW</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudGridBBar" class="progress-fill fill-cyan" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Grid Stability Bar -->
+        <div class="hud-meter-group">
+          <div class="meter-header">
+            <span class="stat-label">GRID STABILITY</span>
+            <span id="hudStabilityValue" class="stat-value neon-green">100%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudStabilityBar" class="progress-fill fill-green" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Stability Hold Duration Progress (Level 1) -->
+        <div id="hudHoldContainer" class="hud-meter-group hidden">
+          <div class="meter-header">
+            <span class="stat-label">STABILITY HOLD</span>
+            <span id="hudHoldValue" class="stat-value neon-cyan">0 / 25s</span>
+          </div>
+          <div class="progress-track">
+            <div id="hudHoldBar" class="progress-fill fill-cyan" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btnPause" class="btn btn-icon" title="Pause Simulation (Esc or P)">
+          <span>PAUSE</span>
+        </button>
+        <button id="btnQuickRestart" class="btn btn-icon btn-outline" title="Restart Level">
+          <span>RESTART</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Banner for Alerts (Overload / Underpower / Hazard Warning) -->
+    <div id="hudAlertBanner" class="hud-alert hidden" role="status">
+      <span id="hudAlertText">GRID STATUS NOMINAL</span>
+    </div>
+
+    <!-- HOME SCREEN OVERLAY -->
+    <section id="homeScreen" class="screen-overlay active">
+      <div class="hero-card glass-panel">
+        <div class="badge-row">
+          <span class="project-badge">PROJECT G0278</span>
+          <span class="status-pill"><span class="pulse-dot"></span> GRID SIMULATION ONLINE</span>
+        </div>
+
+        <div class="title-block">
+          <img src="assets/logo.svg" alt="Power Core Icon" class="hero-logo" />
+          <h1 class="game-title">POWER PLANT</h1>
+          <p class="game-subtitle">
+            Balance clean energy generation, route high-voltage power lines, protect the city skyline, and prevent grid collapse.
+          </p>
+        </div>
+
+        <div class="home-actions">
+          <button id="btnStartGame" class="btn btn-primary btn-lg">
+            START SIMULATION
+          </button>
+          <button id="btnSelectLevel" class="btn btn-secondary btn-lg">
+            SELECT LEVEL
+          </button>
+          <button id="btnHowToPlay" class="btn btn-outline">
+            HOW TO PLAY
+          </button>
+        </div>
+
+        <div class="feature-strip">
+          <div class="feature-item">
+            <span class="feature-tag">LEVEL 01</span>
+            <span class="feature-name">Grid Stabilization</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-tag">LEVEL 02</span>
+            <span class="feature-name">Dual Grid Challenge</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-tag">REAL-TIME</span>
+            <span class="feature-name">HTML5 Canvas Physics</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT SCREEN -->
+    <section id="levelSelectScreen" class="screen-overlay hidden">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="project-badge">SELECT MISSION</span>
+            <h2 class="modal-title">POWER GRID SECTORS</h2>
+          </div>
+          <button id="btnBackFromLevels" class="btn btn-outline btn-sm">BACK</button>
+        </div>
+
+        <div class="level-grid">
+          <article class="level-card">
+            <div class="level-card-top">
+              <span class="level-num">SECTOR 01</span>
+              <span class="difficulty-tag tag-easy">STANDARD</span>
+            </div>
+            <h3>Grid Stabilization</h3>
+            <p>
+              Activate and balance generators to match a single city demand curve while routing power clear of static obstacles.
+            </p>
+            <ul class="level-specs">
+              <li>Demand Targets: <strong>1 Main City Grid</strong></li>
+              <li>Hazards: <strong>Static Overload Barriers</strong></li>
+              <li>Duration: <strong>60 Seconds</strong></li>
+            </ul>
+            <button id="btnPlayLevel1" class="btn btn-primary full-width">
+              LAUNCH LEVEL 1
+            </button>
+          </article>
+
+          <article class="level-card">
+            <div class="level-card-top">
+              <span class="level-num">SECTOR 02</span>
+              <span class="difficulty-tag tag-hard">ADVANCED</span>
+            </div>
+            <h3>Dual Grid Challenge</h3>
+            <p>
+              Manage two independent city sectors simultaneously with shifting power demands and moving electrical hazards.
+            </p>
+            <ul class="level-specs">
+              <li>Demand Targets: <strong>2 Simultaneous Grids</strong></li>
+              <li>Hazards: <strong>Moving Surge Drones</strong></li>
+              <li>Duration: <strong>75 Seconds</strong></li>
+            </ul>
+            <button id="btnPlayLevel2" class="btn btn-secondary full-width">
+              LAUNCH LEVEL 2
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY MODAL -->
+    <section id="howToPlayModal" class="screen-overlay hidden">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <div>
+            <span class="project-badge">OPERATOR MANUAL</span>
+            <h2 class="modal-title">HOW TO PLAY</h2>
+          </div>
+          <button id="btnCloseHowToPlay" class="btn btn-outline btn-sm">CLOSE</button>
+        </div>
+
+        <div class="instructions-list">
+          <div class="instruction-step">
+            <span class="step-num">01</span>
+            <div>
+              <h4>Activate &amp; Tune Generators</h4>
+              <p>Click generators on the grid (or adjust their output) to generate megawatts (MW) matching city demand.</p>
+            </div>
+          </div>
+          <div class="instruction-step">
+            <span class="step-num">02</span>
+            <div>
+              <h4>Maintain Grid Stability</h4>
+              <p>Keep power generation close to target demand. Severe under-power causes blackouts; overload damages the grid.</p>
+            </div>
+          </div>
+          <div class="instruction-step">
+            <span class="step-num">03</span>
+            <div>
+              <h4>Avoid Static &amp; Moving Hazards</h4>
+              <p>Level 1 features static barriers; Level 2 introduces moving surge hazards that disrupt active power nodes.</p>
+            </div>
+          </div>
+          <div class="instruction-step">
+            <span class="step-num">04</span>
+            <div>
+              <h4>Controls &amp; Shortcuts</h4>
+              <p>Mouse / Touch to toggle or adjust generators. Press <strong>P</strong> or <strong>Esc</strong> anytime to pause.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <section id="pauseScreen" class="screen-overlay hidden">
+      <div class="modal-card glass-panel compact-card">
+        <span class="project-badge">SIMULATION PAUSED</span>
+        <h2 class="modal-title">SYSTEM STANDBY</h2>
+        <p class="modal-desc">Power flow is temporarily suspended. Resume when ready to stabilize the grid.</p>
+        <div class="vertical-actions">
+          <button id="btnResume" class="btn btn-primary full-width">RESUME SIMULATION</button>
+          <button id="btnRestartFromPause" class="btn btn-secondary full-width">RESTART LEVEL</button>
+          <button id="btnMainMenuFromPause" class="btn btn-outline full-width">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VICTORY / GAME OVER OVERLAY -->
+    <section id="endScreen" class="screen-overlay hidden">
+      <div class="modal-card glass-panel compact-card">
+        <span id="endBadge" class="project-badge">MISSION COMPLETE</span>
+        <h2 id="endTitle" class="modal-title">GRID STABILIZED</h2>
+        <p id="endMessage" class="modal-desc">City power remained within safe limits throughout the shift.</p>
+
+        <div class="end-stats">
+          <div class="end-stat-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="endScoreValue" class="stat-value neon-cyan">0</span>
+          </div>
+          <div class="end-stat-box">
+            <span class="stat-label">STABILITY</span>
+            <span id="endStabilityValue" class="stat-value neon-green">100%</span>
+          </div>
+        </div>
+
+        <div class="vertical-actions">
+          <button id="btnNextLevel" class="btn btn-primary full-width">NEXT LEVEL</button>
+          <button id="btnRetryLevel" class="btn btn-secondary full-width">PLAY AGAIN</button>
+          <button id="btnMainMenuFromEnd" class="btn btn-outline full-width">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Core Scripts (Loaded in dependency order for seamless local & server execution) -->
+  <script src="levels.js"></script>
+  <script src="hazards.js"></script>
+  <script src="hud.js"></script>
+  <script src="menu.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
