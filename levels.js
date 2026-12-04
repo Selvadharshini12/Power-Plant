@@ -24,7 +24,8 @@
           baseDemand: 90,
           minDemand: 60,
           maxDemand: 140,
-          shiftInterval: 10
+          initialShiftDelay: 6,
+          shiftInterval: 32
         }
       },
       relays: [

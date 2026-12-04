@@ -269,7 +269,8 @@
       this.timeRemaining = this.levelConfig.durationSeconds;
       this.demandA = this.levelConfig.grids.A.baseDemand;
       this.demandB = this.levelConfig.dualGrid ? this.levelConfig.grids.B.baseDemand : 0;
-      this.demandShiftTimerA = this.levelConfig.grids.A.shiftInterval;
+      this.demandShiftTimerA =
+        this.levelConfig.grids.A.initialShiftDelay || this.levelConfig.grids.A.shiftInterval;
       this.demandShiftTimerB = this.levelConfig.dualGrid ? this.levelConfig.grids.B.shiftInterval : 0;
       this.alertMessage = null;
       this.alertType = null;
@@ -373,6 +374,11 @@
       const powerA = this.getPowerByGrid('A');
       const diff = powerA - this.demandA;
       const tol = this.levelConfig.toleranceMW;
+      const isBalanced = blockedNames.length === 0 && Math.abs(diff) <= tol;
+
+      if (!isBalanced) {
+        this.holdProgress = 0;
+      }
 
       if (blockedNames.length > 0) {
         this.alertMessage = `BARRIER BLOCKING ${blockedNames[0]} — CLICK ROUTE TO BYPASS!`;
@@ -510,6 +516,7 @@
             return;
           }
         } else {
+          this.holdProgress = 0;
           const drain = (imbalance * 0.35 + evalResult.blockedCount * 6) * dt;
           this.stability = Math.max(0, this.stability - drain);
           this.score += dt * 5;
